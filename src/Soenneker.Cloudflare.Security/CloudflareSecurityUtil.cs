@@ -1,12 +1,13 @@
 using Microsoft.Extensions.Logging;
-using Soenneker.Cloudflare.OpenApiClient;
 using Soenneker.Cloudflare.OpenApiClient.Models;
+using Soenneker.Cloudflare.OpenApiClient.Zones.Item.Settings;
 using Soenneker.Cloudflare.Security.Abstract;
 using Soenneker.Cloudflare.Utils.Client.Abstract;
 using Soenneker.Extensions.String;
 using Soenneker.Extensions.Task;
 using Soenneker.Extensions.ValueTask;
 using System;
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -27,10 +28,10 @@ public sealed class CloudflareSecurityUtil : ICloudflareSecurityUtil
     public async ValueTask<ZoneSettingsGetSingleSetting200Response?> GetSecurityLevel(string zoneId, CancellationToken cancellationToken = default)
     {
         _logger.LogInformation("Getting security level settings for zone {ZoneId}", zoneId);
-        CloudflareOpenApiClient client = await _client.Get(cancellationToken).NoSync();
+        SettingsRequestBuilder requests = await GetSettingsBuilder(zoneId, cancellationToken).NoSync();
         try
         {
-            return await client.Zones[zoneId].Settings["security_level"].GetAsync(cancellationToken: cancellationToken).NoSync();
+            return await requests["security_level"].GetAsync(cancellationToken: cancellationToken).NoSync();
         }
         catch (Exception ex)
         {
@@ -42,7 +43,7 @@ public sealed class CloudflareSecurityUtil : ICloudflareSecurityUtil
     public async ValueTask<ZoneSettingsEditSingleSetting200Response?> UpdateSecurityLevel(string zoneId, string level, CancellationToken cancellationToken = default)
     {
         _logger.LogInformation("Updating security level settings for zone {ZoneId} to {Level}", zoneId, level);
-        CloudflareOpenApiClient client = await _client.Get(cancellationToken).NoSync();
+        SettingsRequestBuilder requests = await GetSettingsBuilder(zoneId, cancellationToken).NoSync();
         try
         {
             var requestBody = new ZonesZoneSettingsSingleRequest
@@ -55,7 +56,7 @@ public sealed class CloudflareSecurityUtil : ICloudflareSecurityUtil
                     }
                 }
             };
-            return await client.Zones[zoneId].Settings["security_level"].PatchAsync(requestBody, cancellationToken: cancellationToken).NoSync();
+            return await requests["security_level"].PatchAsync(requestBody, cancellationToken: cancellationToken).NoSync();
         }
         catch (Exception ex)
         {
@@ -67,10 +68,10 @@ public sealed class CloudflareSecurityUtil : ICloudflareSecurityUtil
     public async ValueTask<ZoneSettingsGetSingleSetting200Response?> GetWaf(string zoneId, CancellationToken cancellationToken = default)
     {
         _logger.LogInformation("Getting WAF settings for zone {ZoneId}", zoneId);
-        CloudflareOpenApiClient client = await _client.Get(cancellationToken).NoSync();
+        SettingsRequestBuilder requests = await GetSettingsBuilder(zoneId, cancellationToken).NoSync();
         try
         {
-            return await client.Zones[zoneId].Settings["waf"].GetAsync(cancellationToken: cancellationToken).NoSync();
+            return await requests["waf"].GetAsync(cancellationToken: cancellationToken).NoSync();
         }
         catch (Exception ex)
         {
@@ -82,7 +83,7 @@ public sealed class CloudflareSecurityUtil : ICloudflareSecurityUtil
     public async ValueTask<ZoneSettingsEditSingleSetting200Response?> UpdateWaf(string zoneId, bool enabled, CancellationToken cancellationToken = default)
     {
         _logger.LogInformation("Updating WAF settings for zone {ZoneId} to {Enabled}", zoneId, enabled);
-        CloudflareOpenApiClient client = await _client.Get(cancellationToken).NoSync();
+        SettingsRequestBuilder requests = await GetSettingsBuilder(zoneId, cancellationToken).NoSync();
         try
         {
             var requestBody = new ZonesZoneSettingsSingleRequest
@@ -95,7 +96,7 @@ public sealed class CloudflareSecurityUtil : ICloudflareSecurityUtil
                     }
                 }
             };
-            return await client.Zones[zoneId].Settings["waf"].PatchAsync(requestBody, cancellationToken: cancellationToken).NoSync();
+            return await requests["waf"].PatchAsync(requestBody, cancellationToken: cancellationToken).NoSync();
         }
         catch (Exception ex)
         {
@@ -107,7 +108,7 @@ public sealed class CloudflareSecurityUtil : ICloudflareSecurityUtil
     public async ValueTask<ZoneSettingsEditSingleSetting200Response?> EnableWaf(string zoneId, CancellationToken cancellationToken = default)
     {
         _logger.LogInformation("Enabling WAF for zone {ZoneId}", zoneId);
-        CloudflareOpenApiClient client = await _client.Get(cancellationToken).NoSync();
+        SettingsRequestBuilder requests = await GetSettingsBuilder(zoneId, cancellationToken).NoSync();
         try
         {
             var requestBody = new ZonesZoneSettingsSingleRequest
@@ -120,7 +121,7 @@ public sealed class CloudflareSecurityUtil : ICloudflareSecurityUtil
                     }
                 }
             };
-            return await client.Zones[zoneId].Settings["waf"].PatchAsync(requestBody, cancellationToken: cancellationToken).NoSync();
+            return await requests["waf"].PatchAsync(requestBody, cancellationToken: cancellationToken).NoSync();
         }
         catch (Exception ex)
         {
@@ -132,7 +133,7 @@ public sealed class CloudflareSecurityUtil : ICloudflareSecurityUtil
     public async ValueTask<ZoneSettingsEditSingleSetting200Response?> DisableWaf(string zoneId, CancellationToken cancellationToken = default)
     {
         _logger.LogInformation("Disabling WAF for zone {ZoneId}", zoneId);
-        CloudflareOpenApiClient client = await _client.Get(cancellationToken).NoSync();
+        SettingsRequestBuilder requests = await GetSettingsBuilder(zoneId, cancellationToken).NoSync();
         try
         {
             var requestBody = new ZonesZoneSettingsSingleRequest
@@ -145,7 +146,7 @@ public sealed class CloudflareSecurityUtil : ICloudflareSecurityUtil
                     }
                 }
             };
-            return await client.Zones[zoneId].Settings["waf"].PatchAsync(requestBody, cancellationToken: cancellationToken).NoSync();
+            return await requests["waf"].PatchAsync(requestBody, cancellationToken: cancellationToken).NoSync();
         }
         catch (Exception ex)
         {
@@ -157,10 +158,10 @@ public sealed class CloudflareSecurityUtil : ICloudflareSecurityUtil
     public async ValueTask<ZoneSettingsGetSingleSetting200Response?> GetBrowserIntegrityCheck(string zoneId, CancellationToken cancellationToken = default)
     {
         _logger.LogInformation("Getting Browser Integrity Check settings for zone {ZoneId}", zoneId);
-        CloudflareOpenApiClient client = await _client.Get(cancellationToken).NoSync();
+        SettingsRequestBuilder requests = await GetSettingsBuilder(zoneId, cancellationToken).NoSync();
         try
         {
-            return await client.Zones[zoneId].Settings["browser_check"].GetAsync(cancellationToken: cancellationToken).NoSync();
+            return await requests["browser_check"].GetAsync(cancellationToken: cancellationToken).NoSync();
         }
         catch (Exception ex)
         {
@@ -172,7 +173,7 @@ public sealed class CloudflareSecurityUtil : ICloudflareSecurityUtil
     public async ValueTask<ZoneSettingsEditSingleSetting200Response?> UpdateBrowserIntegrityCheck(string zoneId, bool enabled, CancellationToken cancellationToken = default)
     {
         _logger.LogInformation("Updating Browser Integrity Check settings for zone {ZoneId} to {Enabled}", zoneId, enabled);
-        CloudflareOpenApiClient client = await _client.Get(cancellationToken).NoSync();
+        SettingsRequestBuilder requests = await GetSettingsBuilder(zoneId, cancellationToken).NoSync();
         try
         {
             var requestBody = new ZonesZoneSettingsSingleRequest
@@ -185,7 +186,7 @@ public sealed class CloudflareSecurityUtil : ICloudflareSecurityUtil
                     }
                 }
             };
-            return await client.Zones[zoneId].Settings["browser_check"].PatchAsync(requestBody, cancellationToken: cancellationToken).NoSync();
+            return await requests["browser_check"].PatchAsync(requestBody, cancellationToken: cancellationToken).NoSync();
         }
         catch (Exception ex)
         {
@@ -197,10 +198,10 @@ public sealed class CloudflareSecurityUtil : ICloudflareSecurityUtil
     public async ValueTask<ZoneSettingsGetSingleSetting200Response?> GetJavaScriptDetection(string zoneId, CancellationToken cancellationToken = default)
     {
         _logger.LogInformation("Getting JavaScript Detection settings for zone {ZoneId}", zoneId);
-        CloudflareOpenApiClient client = await _client.Get(cancellationToken).NoSync();
+        SettingsRequestBuilder requests = await GetSettingsBuilder(zoneId, cancellationToken).NoSync();
         try
         {
-            return await client.Zones[zoneId].Settings["js_challenge"].GetAsync(cancellationToken: cancellationToken).NoSync();
+            return await requests["js_challenge"].GetAsync(cancellationToken: cancellationToken).NoSync();
         }
         catch (Exception ex)
         {
@@ -213,10 +214,10 @@ public sealed class CloudflareSecurityUtil : ICloudflareSecurityUtil
     public async ValueTask<ZoneSettingsGetSingleSetting200Response?> GetAlwaysUseHttps(string zoneId, CancellationToken cancellationToken = default)
     {
         _logger.LogInformation("Getting Always Use HTTPS settings for zone {ZoneId}", zoneId);
-        CloudflareOpenApiClient client = await _client.Get(cancellationToken).NoSync();
+        SettingsRequestBuilder requests = await GetSettingsBuilder(zoneId, cancellationToken).NoSync();
         try
         {
-            return await client.Zones[zoneId].Settings["always_use_https"].GetAsync(cancellationToken: cancellationToken).NoSync();
+            return await requests["always_use_https"].GetAsync(cancellationToken: cancellationToken).NoSync();
         }
         catch (Exception ex)
         {
@@ -228,7 +229,7 @@ public sealed class CloudflareSecurityUtil : ICloudflareSecurityUtil
     public async ValueTask<ZoneSettingsEditSingleSetting200Response?> UpdateAlwaysUseHttps(string zoneId, bool enabled, CancellationToken cancellationToken = default)
     {
         _logger.LogInformation("Updating Always Use HTTPS settings for zone {ZoneId} to {Enabled}", zoneId, enabled);
-        CloudflareOpenApiClient client = await _client.Get(cancellationToken).NoSync();
+        SettingsRequestBuilder requests = await GetSettingsBuilder(zoneId, cancellationToken).NoSync();
         try
         {
             var requestBody = new ZonesZoneSettingsSingleRequest
@@ -242,7 +243,7 @@ public sealed class CloudflareSecurityUtil : ICloudflareSecurityUtil
                 }
             };
 
-            return await client.Zones[zoneId].Settings["always_use_https"].PatchAsync(requestBody, cancellationToken: cancellationToken).NoSync();
+            return await requests["always_use_https"].PatchAsync(requestBody, cancellationToken: cancellationToken).NoSync();
         }
         catch (Exception ex)
         {
@@ -254,7 +255,7 @@ public sealed class CloudflareSecurityUtil : ICloudflareSecurityUtil
     public async ValueTask<ZoneSettingsEditSingleSetting200Response?> EnableAlwaysUseHttps(string zoneId, CancellationToken cancellationToken = default)
     {
         _logger.LogInformation("Enabling Always Use HTTPS for zone {ZoneId}", zoneId);
-        CloudflareOpenApiClient client = await _client.Get(cancellationToken).NoSync();
+        SettingsRequestBuilder requests = await GetSettingsBuilder(zoneId, cancellationToken).NoSync();
         try
         {
             var requestBody = new ZonesZoneSettingsSingleRequest
@@ -268,7 +269,7 @@ public sealed class CloudflareSecurityUtil : ICloudflareSecurityUtil
                 }
             };
 
-            return await client.Zones[zoneId].Settings["always_use_https"].PatchAsync(requestBody, cancellationToken: cancellationToken).NoSync();
+            return await requests["always_use_https"].PatchAsync(requestBody, cancellationToken: cancellationToken).NoSync();
         }
         catch (Exception ex)
         {
@@ -280,7 +281,7 @@ public sealed class CloudflareSecurityUtil : ICloudflareSecurityUtil
     public async ValueTask<ZoneSettingsEditSingleSetting200Response?> DisableAlwaysUseHttps(string zoneId, CancellationToken cancellationToken = default)
     {
         _logger.LogInformation("Disabling Always Use HTTPS for zone {ZoneId}", zoneId);
-        CloudflareOpenApiClient client = await _client.Get(cancellationToken).NoSync();
+        SettingsRequestBuilder requests = await GetSettingsBuilder(zoneId, cancellationToken).NoSync();
         try
         {
             var requestBody = new ZonesZoneSettingsSingleRequest
@@ -294,7 +295,7 @@ public sealed class CloudflareSecurityUtil : ICloudflareSecurityUtil
                 }
             };
 
-            return await client.Zones[zoneId].Settings["always_use_https"].PatchAsync(requestBody, cancellationToken: cancellationToken).NoSync();
+            return await requests["always_use_https"].PatchAsync(requestBody, cancellationToken: cancellationToken).NoSync();
         }
         catch (Exception ex)
         {
@@ -306,10 +307,10 @@ public sealed class CloudflareSecurityUtil : ICloudflareSecurityUtil
     public async ValueTask<ZoneSettingsGetSingleSetting200Response?> GetAutomaticHttpsRewrites(string zoneId, CancellationToken cancellationToken = default)
     {
         _logger.LogInformation("Getting Automatic HTTPS Rewrites settings for zone {ZoneId}", zoneId);
-        CloudflareOpenApiClient client = await _client.Get(cancellationToken).NoSync();
+        SettingsRequestBuilder requests = await GetSettingsBuilder(zoneId, cancellationToken).NoSync();
         try
         {
-            return await client.Zones[zoneId].Settings["automatic_https_rewrites"].GetAsync(cancellationToken: cancellationToken).NoSync();
+            return await requests["automatic_https_rewrites"].GetAsync(cancellationToken: cancellationToken).NoSync();
         }
         catch (Exception ex)
         {
@@ -321,7 +322,7 @@ public sealed class CloudflareSecurityUtil : ICloudflareSecurityUtil
     public async ValueTask<ZoneSettingsEditSingleSetting200Response?> UpdateAutomaticHttpsRewrites(string zoneId, bool enabled, CancellationToken cancellationToken = default)
     {
         _logger.LogInformation("Updating Automatic HTTPS Rewrites settings for zone {ZoneId} to {Enabled}", zoneId, enabled);
-        CloudflareOpenApiClient client = await _client.Get(cancellationToken).NoSync();
+        SettingsRequestBuilder requests = await GetSettingsBuilder(zoneId, cancellationToken).NoSync();
         try
         {
             var requestBody = new ZonesZoneSettingsSingleRequest
@@ -335,7 +336,7 @@ public sealed class CloudflareSecurityUtil : ICloudflareSecurityUtil
                 }
             };
 
-            return await client.Zones[zoneId].Settings["automatic_https_rewrites"].PatchAsync(requestBody, cancellationToken: cancellationToken).NoSync();
+            return await requests["automatic_https_rewrites"].PatchAsync(requestBody, cancellationToken: cancellationToken).NoSync();
         }
         catch (Exception ex)
         {
@@ -347,7 +348,7 @@ public sealed class CloudflareSecurityUtil : ICloudflareSecurityUtil
     public async ValueTask<ZoneSettingsEditSingleSetting200Response?> EnableAutomaticHttpsRewrites(string zoneId, CancellationToken cancellationToken = default)
     {
         _logger.LogInformation("Enabling Automatic HTTPS Rewrites for zone {ZoneId}", zoneId);
-        CloudflareOpenApiClient client = await _client.Get(cancellationToken).NoSync();
+        SettingsRequestBuilder requests = await GetSettingsBuilder(zoneId, cancellationToken).NoSync();
         try
         {
             var requestBody = new ZonesZoneSettingsSingleRequest
@@ -361,7 +362,7 @@ public sealed class CloudflareSecurityUtil : ICloudflareSecurityUtil
                 }
             };
 
-            return await client.Zones[zoneId].Settings["automatic_https_rewrites"].PatchAsync(requestBody, cancellationToken: cancellationToken).NoSync();
+            return await requests["automatic_https_rewrites"].PatchAsync(requestBody, cancellationToken: cancellationToken).NoSync();
         }
         catch (Exception ex)
         {
@@ -373,7 +374,7 @@ public sealed class CloudflareSecurityUtil : ICloudflareSecurityUtil
     public async ValueTask<ZoneSettingsEditSingleSetting200Response?> DisableAutomaticHttpsRewrites(string zoneId, CancellationToken cancellationToken = default)
     {
         _logger.LogInformation("Disabling Automatic HTTPS Rewrites for zone {ZoneId}", zoneId);
-        CloudflareOpenApiClient client = await _client.Get(cancellationToken).NoSync();
+        SettingsRequestBuilder requests = await GetSettingsBuilder(zoneId, cancellationToken).NoSync();
         try
         {
             var requestBody = new ZonesZoneSettingsSingleRequest
@@ -387,12 +388,20 @@ public sealed class CloudflareSecurityUtil : ICloudflareSecurityUtil
                 }
             };
 
-            return await client.Zones[zoneId].Settings["automatic_https_rewrites"].PatchAsync(requestBody, cancellationToken: cancellationToken).NoSync();
+            return await requests["automatic_https_rewrites"].PatchAsync(requestBody, cancellationToken: cancellationToken).NoSync();
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error disabling Automatic HTTPS Rewrites for zone {ZoneId}", zoneId);
             throw;
         }
+    }
+
+    private async ValueTask<SettingsRequestBuilder> GetSettingsBuilder(string zoneId, CancellationToken cancellationToken)
+    {
+        // Cloudflare deprecated bulk settings access. Keep using the individual setting endpoints.
+        var adapter = await _client.GetRequestAdapter(cancellationToken).NoSync();
+        string baseUrl = adapter.BaseUrl ?? throw new InvalidOperationException("The Cloudflare request adapter has no base URL.");
+        return new SettingsRequestBuilder(new Dictionary<string, object> { ["baseurl"] = baseUrl, ["zoneId"] = zoneId }, adapter);
     }
 }
